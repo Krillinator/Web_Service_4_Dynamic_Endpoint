@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 @RestController // Contains: @ResponseBody & @Controller
 // @Controller     // Is a specialized @Component for classpath Scanning & Mappings
@@ -22,7 +23,8 @@ public class UserController {
                     new CustomUser("Benny", "123", true),
                     new CustomUser("Frida", "abc", true),
                     new CustomUser("Anton", "987", true),
-                    new CustomUser("Arvid", "oik", true)
+                    new CustomUser("Arvid", "oik", true),
+                    new CustomUser("Arvid", "awd", false)
             )
     );
 
@@ -37,6 +39,42 @@ public class UserController {
     //  Example: localhost:8080/products/shirts?color=blue
     // PathVariable: When the value is required to proceed
     //  Example localhost:8080/auth/userId/24190/processPayment
+
+    // RequestParam does NOT require the symbol: '{}' (See PathVariable for reference)
+    // localhost:8080/v1/user/find?username=Benny
+    @GetMapping("/find")
+    public List<CustomUser> findUser(
+            @RequestParam(value = "username", defaultValue = "Benny")
+            String username
+    ) {
+
+        List<CustomUser> foundUserList = userList.stream()
+                .filter(i -> Objects.equals(i.username(), username))
+                .toList();
+
+        return foundUserList;
+    }
+
+    /* Type conversion exists automatically - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestparam.html
+    // localhost:8080/v1/user/id/209
+    @GetMapping("/id/{id}")
+    public CustomUser findUser(@RequestParam("id") int id) {
+
+        return null;
+    }
+    */
+
+
+
+
+
+
+
+
+
+
+
+
 
     @DeleteMapping("/{username}")
     public CustomUser deleteUser(@PathVariable("username") String username ) {
@@ -53,11 +91,8 @@ public class UserController {
         }
 
         // If empty - check never is being made
-        /* Stream checkup
-        userList.stream().map((user) -> Objects.equals(
-                user.username(), username)
-        );
-         */
+        // userList.stream().filter(customUser -> Objects.equals(customUser.username(), username));
+
 
         return null;
     }
